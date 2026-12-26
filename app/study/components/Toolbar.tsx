@@ -59,7 +59,7 @@ export default function Toolbar({
 
       {/* Draw style */}
       <div className="flex items-center gap-1">
-        {(['highlight', 'circle'] as DrawStyle[]).map((style) => {
+        {(['highlight', 'pencil'] as DrawStyle[]).map((style) => {
           const active = style === activeStyle;
           return (
             <button
@@ -71,7 +71,7 @@ export default function Toolbar({
                   : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
               }`}
             >
-              {style === 'highlight' ? '▬ Highlight' : '◯ Circle'}
+              {style === 'highlight' ? 'Highlighter' : 'Pencil'}
             </button>
           );
         })}

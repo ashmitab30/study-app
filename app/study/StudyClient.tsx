@@ -24,7 +24,8 @@ export default function StudyClient() {
   const [colors, setColors] = useState<ColorMap>(defaultColors);
   const [panelOpen, setPanelOpen] = useState(false);
 
-  const { marks, addMark, deleteMark } = useMarks();
+  const docId = file ? file.name + ':' + file.size : '';
+  const { marks, addMark, deleteMark } = useMarks(docId);
   const pdfRef = useRef<PdfViewerHandle>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -103,6 +104,7 @@ export default function StudyClient() {
         style={{ marginRight: panelOpen ? '18rem' : 0, transition: 'margin 0.2s ease' }}
       >
         <PdfViewer
+          key={docId}
           ref={pdfRef}
           file={file}
           marks={marks}

@@ -135,7 +135,7 @@ function MarkCard({
             Page {mark.pageIndex + 1}
           </span>
           <span className="text-xs text-stone-400">
-            {mark.style === 'highlight' ? '▬' : '◯'}
+            {mark.style === 'highlight' ? 'Highlighter' : 'Pencil'}
           </span>
         </div>
         <p className="text-xs text-stone-700 leading-relaxed line-clamp-3">

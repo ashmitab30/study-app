@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import type { Mark, MarkType, DrawStyle, MarkRect } from '../types';
 import MarkLayer from './MarkLayer';
+import { getWords } from '../words';
 
 // PDF.js lazy import – only runs in the browser
 let pdfjsLib: typeof import('pdfjs-dist') | null = null;
@@ -160,39 +161,10 @@ const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(
       };
     }, [file]);
 
-    const handleExtractText = useCallback(
-      async (pageIndex: number, rect: MarkRect): Promise<string> => {
-        if (!pdfDocRef.current) return '';
-        try {
-          const page = await pdfDocRef.current.getPage(pageIndex + 1);
-          const textContent = await page.getTextContent();
-          const viewport = page.getViewport({ scale: SCALE });
-          const rx1 = rect.x * viewport.width;
-          const ry1 = rect.y * viewport.height;
-          const rx2 = rx1 + rect.width * viewport.width;
-          const ry2 = ry1 + rect.height * viewport.height;
-          const words: string[] = [];
-          for (const item of textContent.items) {
-            if (!('str' in item)) continue;
-            const tx = item as { str: string; transform: number[] };
-            const itemX = tx.transform[4];
-            const itemY = viewport.height - tx.transform[5];
-            if (
-              itemX >= rx1 - 4 &&
-              itemX <= rx2 + 4 &&
-              itemY >= ry1 - 4 &&
-              itemY <= ry2 + 4
-            ) {
-              words.push(tx.str);
-            }
-          }
-          return words.join(' ').trim();
-        } catch {
-          return '';
-        }
-      },
-      [],
-    );
+    const handleGetWords = useCallback(async (pageIndex: number) => {
+      if (!pdfDocRef.current) return [];
+      return getWords(await pdfDocRef.current.getPage(pageIndex + 1), SCALE);
+    }, []);
 
     if (!file) {
       return (
@@ -262,7 +234,7 @@ const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(
                     activeStyle={activeStyle}
                     color={color}
                     onAddMark={onAddMark}
-                    onExtractText={handleExtractText}
+                    getWords={handleGetWords}
                   />
                 </>
               ) : (

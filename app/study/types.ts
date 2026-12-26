@@ -1,5 +1,5 @@
 export type MarkType = 'doubt' | 'important' | 'didnt-understand';
-export type DrawStyle = 'highlight' | 'circle';
+export type DrawStyle = 'highlight' | 'pencil' | 'circle';
 
 export interface MarkRect {
   // All values are fractions of the page (0–1)
@@ -14,7 +14,10 @@ export interface Mark {
   pageIndex: number; // 0-based
   type: MarkType;
   style: DrawStyle;
+  docId?: string; // which PDF the mark belongs to
   rect: MarkRect;
+  rects?: MarkRect[]; // highlighted lines
+  points?: [number, number][]; // freehand stroke
   text: string; // extracted text under the mark (may be empty for scanned pages)
   color: string; // resolved hex at time of creation
 }

@@ -5,39 +5,41 @@ import type { Mark } from '../types';
 
 const STORAGE_KEY = 'study-app-marks';
 
-export function useMarks() {
+export function useMarks(docId: string) {
   const [marks, setMarks] = useState<Mark[]>([]);
+  const [loaded, setLoaded] = useState(false); // never save before the saved marks are read
 
-  // Load from localStorage on mount
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setMarks(JSON.parse(raw));
-    } catch {
-      // corrupted data — start fresh
-    }
+    } catch {}
+    setLoaded(true);
   }, []);
 
-  // Persist on every change
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(marks));
-    } catch {
-      // storage full — ignore
-    }
-  }, [marks]);
+    if (!loaded) return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(marks)); } catch {}
+  }, [marks, loaded]);
 
-  const addMark = useCallback((mark: Mark) => {
-    setMarks((prev) => [...prev, mark]);
-  }, []);
+  // Ctrl+Z / Cmd+Z removes the latest mark
+  useEffect(() => {
+    const undo = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        setMarks((prev) => {
+          const last = prev.map((m) => m.docId).lastIndexOf(docId);
+          return prev.filter((_, i) => i !== last || last < 0);
+        });
+      }
+    };
+    window.addEventListener('keydown', undo);
+    return () => window.removeEventListener('keydown', undo);
+  }, [docId]);
 
-  const deleteMark = useCallback((id: string) => {
-    setMarks((prev) => prev.filter((m) => m.id !== id));
-  }, []);
+  const addMark = useCallback((mark: Mark) => setMarks((prev) => [...prev, { ...mark, docId }]), [docId]);
+  const deleteMark = useCallback((id: string) => setMarks((prev) => prev.filter((m) => m.id !== id)), []);
+  const clearAllMarks = useCallback(() => setMarks([]), []);
 
-  const clearAllMarks = useCallback(() => {
-    setMarks([]);
-  }, []);
-
-  return { marks, addMark, deleteMark, clearAllMarks };
+  return { marks: marks.filter((m) => m.docId === docId), addMark, deleteMark, clearAllMarks };
 }
